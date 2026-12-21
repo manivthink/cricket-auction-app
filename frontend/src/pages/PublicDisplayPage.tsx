@@ -337,7 +337,7 @@ export const PublicDisplayPage: React.FC = () => {
         {/* LEFT STAGE: 60% IPL Player Spotlight + 40% Recent Auction Results (7 cols) */}
         <section className="lg:col-span-7 flex flex-col gap-4 lg:h-full min-h-0">
           {/* TOP 60%: Primary Auction Stage Card */}
-          <div className="lg:h-[60%] min-h-[380px] flex flex-col">
+          <div className="lg:h-[60%] min-h-[600px] flex flex-col">
             {currentPlayer ? (
               <div
                 className="relative rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-2xl flex-1 flex flex-col justify-between p-4 md:p-6"
