@@ -8,6 +8,7 @@ export class PrismaService
 {
   async onModuleInit() {
     await this.$connect();
+    await this.$executeRawUnsafe('PRAGMA foreign_keys = ON');
   }
 
   async onModuleDestroy() {

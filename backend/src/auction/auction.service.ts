@@ -192,7 +192,6 @@ export class AuctionService {
         this.prisma.auctionResult.findMany({
           where: { auctionId: 'active', status: { in: ['SOLD', 'UNSOLD'] } },
           include: {
-            player: true,
             winningTeam: {
               select: {
                 id: true,
@@ -231,6 +230,10 @@ export class AuctionService {
           orderBy: { sortOrder: 'asc' },
         }),
       ]);
+
+    const recentResultsWithPlayers = await this.attachExistingPlayers(
+      recentResults,
+    );
 
     const teams = await this.computeTeamEligibilities(
       teamsRaw,
@@ -303,7 +306,7 @@ export class AuctionService {
       currentPlayer: fullSession?.currentPlayer ?? null,
       currentBids,
       teams,
-      recentResults,
+      recentResults: recentResultsWithPlayers,
       upcomingPlayers,
       categories,
       categoryProgress,
@@ -324,6 +327,19 @@ export class AuctionService {
         auctionProgressPercent,
       },
     };
+  }
+
+  private async attachExistingPlayers<T extends { playerId: string }>(rows: T[]) {
+    const playerIds = [...new Set(rows.map((row) => row.playerId))];
+    if (!playerIds.length) return [];
+    const players = await this.prisma.player.findMany({
+      where: { id: { in: playerIds } },
+    });
+    const playersById = new Map(players.map((player) => [player.id, player]));
+    return rows.flatMap((row) => {
+      const player = playersById.get(row.playerId);
+      return player ? [{ ...row, player }] : [];
+    });
   }
 
   private async broadcastState(eventName?: string, eventData?: unknown) {
@@ -1140,10 +1156,18 @@ export class AuctionService {
     return this.withLock(async () => {
       const result = await this.prisma.auctionResult.findUnique({
         where: { id: resultId },
-        include: { player: true, winningTeam: true },
+        include: { winningTeam: true },
       });
       if (!result || result.status !== 'SOLD' || !result.winningTeamId) {
         throw new BadRequestException('Only a SOLD result can be reverted.');
+      }
+      const player = await this.prisma.player.findUnique({
+        where: { id: result.playerId },
+      });
+      if (!player) {
+        throw new BadRequestException(
+          'This sale cannot be reverted because the player record is missing.',
+        );
       }
 
       await this.prisma.$transaction([
@@ -1177,7 +1201,7 @@ export class AuctionService {
         entityType: 'AUCTION_RESULT',
         entityId: result.id,
         details: {
-          playerName: result.player.name,
+          playerName: player.name,
           teamName: result.winningTeam?.name,
           refundedPrice: result.finalPrice,
           reason: reason || 'Operator authorized correction',
@@ -1297,25 +1321,35 @@ export class AuctionService {
   }
 
   async getAuctionHistory() {
-    const results = await this.prisma.auctionResult.findMany({
-      include: {
-        player: true,
-        winningTeam: true,
-      },
-      orderBy: { auctionedAt: 'desc' },
-    });
+    const results = await this.attachExistingPlayers(
+      await this.prisma.auctionResult.findMany({
+        include: {
+          winningTeam: true,
+        },
+        orderBy: { auctionedAt: 'desc' },
+      }),
+    );
 
-    const bids = await this.prisma.auctionBid.findMany({
-      include: {
-        team: {
-          select: { id: true, name: true, teamCode: true, primaryColor: true },
-        },
-        player: {
-          select: { id: true, name: true, playerCode: true, category: true },
-        },
+    const bids = (
+      await this.attachExistingPlayers(
+        await this.prisma.auctionBid.findMany({
+          include: {
+            team: {
+              select: { id: true, name: true, teamCode: true, primaryColor: true },
+            },
+          },
+          orderBy: [{ createdAt: 'desc' }, { sequenceNo: 'desc' }],
+        }),
+      )
+    ).map((bid) => ({
+      ...bid,
+      player: {
+        id: bid.player.id,
+        name: bid.player.name,
+        playerCode: bid.player.playerCode,
+        category: bid.player.category,
       },
-      orderBy: [{ createdAt: 'desc' }, { sequenceNo: 'desc' }],
-    });
+    }));
 
     const bidsByPlayer = new Map<string, typeof bids>();
     for (const b of bids) {

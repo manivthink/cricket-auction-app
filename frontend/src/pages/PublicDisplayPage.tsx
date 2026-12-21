@@ -352,12 +352,12 @@ export const PublicDisplayPage: React.FC = () => {
 
       {/* Main Broadcast Grid */}
       <main className="flex-1 p-4 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-[1920px] w-full mx-auto lg:h-[calc(100vh-76px)] lg:overflow-hidden">
-        {/* LEFT STAGE: 60% IPL Player Spotlight + 40% Recent Auction Results (7 cols) */}
+        {/* LEFT STAGE: 80% IPL Player Spotlight + 20% Recent Auction Results (7 cols) */}
         <section className="lg:col-span-7 flex flex-col gap-4 lg:h-full min-h-0">
-          {/* TOP 60%: Primary Auction Stage Card */}
+          {/* TOP 80%: Primary Auction Stage Card */}
           <div
             ref={stageRef}
-            className="lg:h-[60%] min-h-[600px] flex flex-col select-none fullscreen:h-screen fullscreen:w-screen fullscreen:min-h-0 fullscreen:bg-[#050b18] fullscreen:p-4"
+            className="lg:h-[60%] lg:min-h-0 min-h-[420px] flex flex-col select-none fullscreen:h-screen fullscreen:w-screen fullscreen:min-h-0 fullscreen:bg-[#050b18] fullscreen:p-4"
             onDoubleClick={() => {
               void toggleStageFullscreen();
             }}
@@ -786,8 +786,8 @@ export const PublicDisplayPage: React.FC = () => {
 
           </div>
 
-          {/* BOTTOM 40%: Recent Auction Results */}
-          <div className="lg:h-[40%] min-h-[220px] glass-panel rounded-3xl p-4 md:p-5 flex flex-col overflow-hidden">
+          {/* BOTTOM 20%: Recent Auction Results */}
+          <div className="lg:h-[20%] lg:min-h-0 min-h-[140px] glass-panel rounded-3xl p-4 md:p-5 flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-3 mb-3 shrink-0">
               <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />

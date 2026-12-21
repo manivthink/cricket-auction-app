@@ -324,7 +324,21 @@ export class PlayersService {
     const existing = await this.prisma.player.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Player not found');
 
-    await this.prisma.player.delete({ where: { id } });
+    await this.prisma.$transaction([
+      this.prisma.auctionBid.deleteMany({ where: { playerId: id } }),
+      this.prisma.auctionResult.deleteMany({ where: { playerId: id } }),
+      this.prisma.teamMember.deleteMany({ where: { playerId: id } }),
+      this.prisma.auctionSession.updateMany({
+        where: { currentPlayerId: id },
+        data: {
+          currentPlayerId: null,
+          currentHighestBid: null,
+          currentHighestTeamId: null,
+          biddingActive: false,
+        },
+      }),
+      this.prisma.player.delete({ where: { id } }),
+    ]);
 
     await this.activity.log({
       userId: actor.id,

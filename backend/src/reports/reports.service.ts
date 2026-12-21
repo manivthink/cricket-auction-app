@@ -23,7 +23,7 @@ export class ReportsService {
     columns: string[];
     rows: Record<string, any>[];
   }> {
-    const [players, teams, composition, results, bids, settings, categories] =
+    const [players, teams, composition, , bids, settings, categories] =
       await Promise.all([
         this.prisma.player.findMany({
           include: { team: true },
@@ -40,11 +40,11 @@ export class ReportsService {
         }),
         this.prisma.teamComposition.findUnique({ where: { id: 'default' } }),
         this.prisma.auctionResult.findMany({
-          include: { player: true, winningTeam: true },
+          include: { winningTeam: true },
           orderBy: { auctionedAt: 'desc' },
         }),
         this.prisma.auctionBid.findMany({
-          include: { player: true, team: true },
+          include: { team: true },
           orderBy: [{ createdAt: 'desc' }, { sequenceNo: 'desc' }],
         }),
         this.prisma.auctionSetting.findUnique({ where: { id: 'default' } }),
@@ -53,6 +53,7 @@ export class ReportsService {
         }),
       ]);
 
+    const playersById = new Map(players.map((p) => [p.id, p]));
     const tournament = settings?.tournamentName || 'vThink Premier League';
 
     switch (type) {
@@ -251,16 +252,22 @@ export class ReportsService {
             'Sequence',
             'Status',
           ],
-          rows: bids.map((b) => ({
-            Timestamp: new Date(b.createdAt).toLocaleString(),
-            'Player ID': b.player.playerCode,
-            'Player Name': b.player.name,
-            Category: b.player.category,
-            'Bidding Team': b.team.name,
-            'Bid Amount': b.bidAmount,
-            Sequence: b.sequenceNo,
-            Status: b.isUndone ? 'UNDONE' : 'ACCEPTED',
-          })),
+          rows: bids.flatMap((b) => {
+            const player = playersById.get(b.playerId);
+            if (!player) return [];
+            return [
+              {
+                Timestamp: new Date(b.createdAt).toLocaleString(),
+                'Player ID': player.playerCode,
+                'Player Name': player.name,
+                Category: player.category,
+                'Bidding Team': b.team.name,
+                'Bid Amount': b.bidAmount,
+                Sequence: b.sequenceNo,
+                Status: b.isUndone ? 'UNDONE' : 'ACCEPTED',
+              },
+            ];
+          }),
         };
       }
 
