@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  username     String        @unique
+  passwordHash String
+  displayName  String
+  role         String        @default("OPERATOR")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  bids         AuctionBid[]
+  activityLogs ActivityLog[]
+
+  @@map("users")
+}
+
+model PlayerCategoryConfig {
+  id               String   @id @default(cuid())
+  code             String   @unique
+  name             String
+  description      String?
+  defaultBasePrice Int      @default(50)
+  colorHex         String   @default("#f59e0b")
+  sortOrder        Int      @default(1)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("player_categories")
+}
+
+model Player {
+  id               String           @id @default(cuid())
+  playerCode       String           @unique
+  employeeId       String           @unique
+  name             String
+  photoUrl         String?
+  category         String
+  role             String
+  battingStyle     String?
+  bowlingStyle     String?
+  basePrice        Int
+  status           String           @default("AVAILABLE")
+  soldPrice        Int?
+  teamId           String?
+  team             Team?            @relation("TeamPurchasedPlayers", fields: [teamId], references: [id], onDelete: SetNull)
+  auctionOrder     Int?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  teamMembers      TeamMember[]
+  bids             AuctionBid[]
+  auctionResults   AuctionResult[]
+  activeInSessions AuctionSession[] @relation("CurrentAuctionPlayer")
+
+  @@index([category, status])
+  @@index([teamId])
+  @@map("players")
+}
+
+model Team {
+  id                String           @id @default(cuid())
+  teamCode          String           @unique
+  name              String           @unique
+  logoUrl           String?
+  primaryColor      String           @default("#06b6d4")
+  captainName       String
+  captainEmployeeId String?
+  captainPhotoUrl   String?
+  initialBudget     Int              @default(1000)
+  remainingBudget   Int              @default(1000)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  players           Player[]         @relation("TeamPurchasedPlayers")
+  members           TeamMember[]
+  bids              AuctionBid[]
+  wonResults        AuctionResult[]
+  leadingInSessions AuctionSession[] @relation("LeadingAuctionTeam")
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id            String   @id @default(cuid())
+  teamId        String
+  team          Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  playerId      String?
+  player        Player?  @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  memberName    String
+  employeeId    String?
+  photoUrl      String?
+  memberType    String
+  category      String
+  cricketRole   String?
+  purchasePrice Int      @default(0)
+  acquiredAt    DateTime @default(now())
+
+  @@index([teamId])
+  @@index([playerId])
+  @@map("team_members")
+}
+
+model TeamComposition {
+  id            String   @id @default("default")
+  totalTeamSize Int      @default(8)
+  captainCount  Int      @default(1)
+  mentorCount   Int      @default(1)
+  goldCount          Int      @default(2)
+  silverCount        Int      @default(2)
+  bronzeCount        Int      @default(2)
+  categoryQuotasJson String   @default("{\"GOLD\":2,\"SILVER\":2,\"BRONZE\":2,\"MENTOR\":1}")
+  isLocked           Boolean  @default(false)
+  updatedAt     DateTime @updatedAt
+
+  @@map("team_composition")
+}
+
+model AuctionSetting {
+  id                   String   @id @default("default")
+  tournamentName       String   @default("Company Premier League")
+  defaultBudget        Int      @default(1000)
+  minBidIncrement      Int      @default(10)
+  maxBudget            Int      @default(1000)
+  quickIncrementsJson  String   @default("[10,20,50]")
+  categorySequenceJson String   @default("[\"GOLD\",\"SILVER\",\"BRONZE\",\"MENTOR\"]")
+  allowUnsoldReauction Boolean  @default(true)
+  updatedAt            DateTime @updatedAt
+
+  @@map("auction_settings")
+}
+
+model AuctionSession {
+  id                   String          @id @default("active")
+  tournamentName       String          @default("Company Premier League")
+  status               String          @default("NOT_STARTED")
+  currentPlayerId      String?
+  currentPlayer        Player?         @relation("CurrentAuctionPlayer", fields: [currentPlayerId], references: [id], onDelete: SetNull)
+  currentHighestBid    Int?
+  currentHighestTeamId String?
+  currentHighestTeam   Team?           @relation("LeadingAuctionTeam", fields: [currentHighestTeamId], references: [id], onDelete: SetNull)
+  biddingActive        Boolean         @default(false)
+  lastEventType        String?
+  lastEventPayloadJson String?         @db.Text
+  startedAt            DateTime?
+  completedAt          DateTime?
+  updatedAt            DateTime        @updatedAt
+
+  bids                 AuctionBid[]
+  results              AuctionResult[]
+
+  @@map("auctions")
+}
+
+model AuctionBid {
+  id           String         @id @default(cuid())
+  auctionId    String
+  auction      AuctionSession @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  playerId     String
+  player       Player         @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  teamId       String
+  team         Team           @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  bidAmount    Int
+  sequenceNo   Int
+  isUndone     Boolean        @default(false)
+  recordedById String?
+  recordedBy   User?          @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+
+  @@index([auctionId, playerId, isUndone])
+  @@index([teamId])
+  @@map("auction_bids")
+}
+
+model AuctionResult {
+  id            String         @id @default(cuid())
+  auctionId     String
+  auction       AuctionSession @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  playerId      String
+  player        Player         @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  winningTeamId String?
+  winningTeam   Team?          @relation(fields: [winningTeamId], references: [id], onDelete: SetNull)
+  basePrice     Int
+  finalPrice    Int?
+  status        String
+  operatorName  String
+  auctionedAt   DateTime       @default(now())
+
+  @@index([auctionId, status])
+  @@index([playerId])
+  @@map("auction_results")
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  actorName  String
+  action     String
+  entityType String
+  entityId   String?
+  details    String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("activity_logs")
+}
