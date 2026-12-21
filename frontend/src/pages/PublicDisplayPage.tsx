@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Award,
   CheckCircle2,
@@ -84,6 +84,7 @@ export const PublicDisplayPage: React.FC = () => {
   const [selectedTeamModal, setSelectedTeamModal] = useState<Team | null>(null);
   const [soldCelebration, setSoldCelebration] = useState<any | null>(null);
   const [bottomTab, setBottomTab] = useState<'RESULTS' | 'UPCOMING'>('RESULTS');
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   const fetchState = useCallback(async () => {
     try {
@@ -146,6 +147,23 @@ export const PublicDisplayPage: React.FC = () => {
       await document.documentElement.requestFullscreen();
     } else {
       await document.exitFullscreen();
+    }
+  };
+
+  const toggleStageFullscreen = async () => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    try {
+      if (document.fullscreenElement === stage) {
+        await document.exitFullscreen();
+      } else {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        }
+        await stage.requestFullscreen();
+      }
+    } catch {
+      // Fullscreen can be blocked by the browser or host window.
     }
   };
 
@@ -337,7 +355,14 @@ export const PublicDisplayPage: React.FC = () => {
         {/* LEFT STAGE: 60% IPL Player Spotlight + 40% Recent Auction Results (7 cols) */}
         <section className="lg:col-span-7 flex flex-col gap-4 lg:h-full min-h-0">
           {/* TOP 60%: Primary Auction Stage Card */}
-          <div className="lg:h-[60%] min-h-[600px] flex flex-col">
+          <div
+            ref={stageRef}
+            className="lg:h-[60%] min-h-[600px] flex flex-col select-none fullscreen:h-screen fullscreen:w-screen fullscreen:min-h-0 fullscreen:bg-[#050b18] fullscreen:p-4"
+            onDoubleClick={() => {
+              void toggleStageFullscreen();
+            }}
+            title="Double-click to show this stage fullscreen"
+          >
             {currentPlayer ? (
               <div
                 className="relative rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-2xl flex-1 flex flex-col justify-between p-4 md:p-6"
