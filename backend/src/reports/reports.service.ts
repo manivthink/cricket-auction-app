@@ -53,7 +53,7 @@ export class ReportsService {
         }),
       ]);
 
-    const tournament = settings?.tournamentName || 'Company Premier League';
+    const tournament = settings?.tournamentName || 'vThink Premier League';
 
     switch (type) {
       case 'complete-players': {

@@ -38,7 +38,7 @@ export const SettingsPage: React.FC = () => {
 
   // Auction rules form
   const [rules, setRules] = useState({
-    tournamentName: 'Company Premier League',
+    tournamentName: 'vThink Premier League',
     defaultBudget: 1000,
     maxBudget: 1000,
     minBidIncrement: 10,

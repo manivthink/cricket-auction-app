@@ -134,7 +134,7 @@ async function main() {
     },
     create: {
       id: 'active',
-      tournamentName: 'Company Premier League',
+      tournamentName: 'vThink Premier League',
       status: 'NOT_STARTED',
     },
   });

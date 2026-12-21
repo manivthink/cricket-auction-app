@@ -32,6 +32,6 @@ async function bootstrap() {
 
   const port = process.env.PORT || 3001;
   await app.listen(port);
-  console.log(`Company Cricket Auction API running on http://localhost:${port}`);
+  console.log(`vThink Premier League API running on http://localhost:${port}`);
 }
 bootstrap();

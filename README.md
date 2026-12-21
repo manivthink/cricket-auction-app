@@ -1,4 +1,4 @@
-# Company Cricket Auction Portal (Company Premier League)
+# Company Cricket Auction Portal (vThink Premier League)
 
 IPL-style Company Cricket Player Auction Management System built for physical hand-raising bidding by team captains, operated by a single Admin/Auction Operator, and broadcast live to viewers via Microsoft Teams screen sharing.
 

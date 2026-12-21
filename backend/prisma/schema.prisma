@@ -124,7 +124,7 @@ model TeamComposition {
 
 model AuctionSetting {
   id                    String   @id @default("default")
-  tournamentName        String   @default("Company Premier League")
+  tournamentName        String   @default("vThink Premier League")
   defaultBudget         Int      @default(1000)
   minBidIncrement       Int      @default(10)
   maxBudget             Int      @default(1000)
@@ -138,7 +138,7 @@ model AuctionSetting {
 
 model AuctionSession {
   id                   String          @id @default("active")
-  tournamentName       String          @default("Company Premier League")
+  tournamentName       String          @default("vThink Premier League")
   status               String          @default("NOT_STARTED") // NOT_STARTED | LIVE | PAUSED | COMPLETED
   currentPlayerId      String?
   currentPlayer        Player?         @relation("CurrentAuctionPlayer", fields: [currentPlayerId], references: [id], onDelete: SetNull)
