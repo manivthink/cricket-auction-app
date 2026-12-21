@@ -46,6 +46,187 @@ function TournamentTitle({
   );
 }
 
+function IdleStageContent({
+  session,
+  metrics,
+  categoryProgress,
+  activeSaleBanner,
+  activeUnsoldBanner,
+}: {
+  session: AuctionState['session'];
+  metrics: AuctionState['metrics'];
+  categoryProgress: AuctionState['categoryProgress'];
+  activeSaleBanner: any;
+  activeUnsoldBanner: any;
+}) {
+  if (activeSaleBanner) {
+    return (
+      <div className="relative z-10 flex flex-col items-center justify-center text-center py-6 animate-pop-in">
+        <div className="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold tracking-widest uppercase text-sm mb-4">
+          <Sparkles className="w-4 h-4" /> Successfully Auctioned
+        </div>
+        <div className="font-display text-6xl md:text-7xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 drop-shadow mb-5">
+          SOLD!
+        </div>
+        <div className="flex flex-col sm:flex-row items-center gap-6 bg-slate-900/90 border border-amber-500/40 rounded-3xl p-6 max-w-xl w-full shadow-2xl">
+          <PlayerAvatar
+            name={activeSaleBanner.playerName}
+            photoUrl={activeSaleBanner.playerPhotoUrl}
+            category={activeSaleBanner.category}
+            size="lg"
+          />
+          <div className="flex-1 text-center sm:text-left">
+            <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
+              <span className="text-xs font-mono text-cyan-300">
+                {activeSaleBanner.playerCode}
+              </span>
+              <CategoryBadge category={activeSaleBanner.category} />
+            </div>
+            <h3 className="font-display text-3xl font-bold text-white">
+              {activeSaleBanner.playerName}
+            </h3>
+            <div className="text-xs uppercase tracking-widest text-slate-400 mt-3">
+              Purchased By
+            </div>
+            <div className="flex items-center justify-center sm:justify-start gap-2.5 mt-1">
+              <TeamBadge
+                name={activeSaleBanner.teamName}
+                logoUrl={activeSaleBanner.teamLogoUrl}
+                color={activeSaleBanner.teamColor}
+                size="sm"
+              />
+              <span className="font-display text-2xl font-bold text-cyan-300">
+                {activeSaleBanner.teamName}
+              </span>
+            </div>
+            <div className="mt-3 font-display text-4xl font-bold text-amber-400">
+              {activeSaleBanner.finalPrice} POINTS
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (activeUnsoldBanner) {
+    return (
+      <div className="relative z-10 flex flex-col items-center justify-center text-center py-8 animate-pop-in">
+        <XCircle className="w-16 h-16 text-rose-400 mb-3" />
+        <div className="font-display text-5xl font-bold text-rose-300 tracking-wider mb-3">
+          UNSOLD
+        </div>
+        <div className="bg-slate-900/80 border border-rose-500/30 rounded-2xl p-5 flex items-center gap-4">
+          <PlayerAvatar
+            name={activeUnsoldBanner.playerName}
+            photoUrl={activeUnsoldBanner.playerPhotoUrl}
+            category={activeUnsoldBanner.category}
+            size="md"
+          />
+          <div className="text-left">
+            <div className="text-xl font-bold text-white">
+              {activeUnsoldBanner.playerName}
+            </div>
+            <div className="text-xs text-slate-400">
+              {activeUnsoldBanner.category} • Base {activeUnsoldBanner.basePrice}{' '}
+              PTS • Available for re-auction
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (session.status === 'NOT_STARTED') {
+    return (
+      <div className="relative z-10 flex flex-col justify-between h-full gap-6">
+        <div>
+          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-bold uppercase tracking-wider">
+            <Clock className="w-3.5 h-3.5" /> Pre-Auction Overview
+          </span>
+          <h2 className="font-display text-4xl md:text-5xl font-bold text-white mt-3">
+            Welcome to <TournamentTitle name={session.tournamentName} />
+          </h2>
+          <p className="text-slate-300 mt-2 max-w-2xl">
+            Captains sit together and raise hands to bid. All bids, team budgets,
+            and squad compositions update live on this display.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-4">
+            <div className="text-xs text-slate-400">Registered Players</div>
+            <div className="font-display text-3xl font-bold text-white mt-1">
+              {metrics.totalPlayers}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-4">
+            <div className="text-xs text-slate-400">Participating Teams</div>
+            <div className="font-display text-3xl font-bold text-cyan-300 mt-1">
+              {metrics.totalTeams}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-4">
+            <div className="text-xs text-slate-400">Total Budget Pool</div>
+            <div className="font-display text-3xl font-bold text-amber-400 mt-1">
+              {metrics.totalAuctionBudget.toLocaleString()}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-4">
+            <div className="text-xs text-slate-400">Players Available</div>
+            <div className="font-display text-3xl font-bold text-emerald-400 mt-1">
+              {metrics.playersAvailable}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {categoryProgress.map((cp) => (
+            <div
+              key={cp.category}
+              className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 flex items-center justify-between"
+            >
+              <CategoryBadge category={cp.category} />
+              <span className="font-display text-xl font-bold text-white">
+                {cp.total}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (session.status === 'COMPLETED') {
+    return (
+      <div className="relative z-10 flex flex-col items-center justify-center text-center py-8">
+        <Trophy className="w-16 h-16 text-amber-400 mb-3" />
+        <h2 className="font-display text-5xl font-bold text-white">
+          AUCTION COMPLETED!
+        </h2>
+        <p className="text-slate-300 mt-2">
+          {metrics.playersSold} players sold across {metrics.totalTeams}{' '}
+          franchises • Total spent:{' '}
+          <strong className="text-amber-300">
+            {metrics.totalSpentBudget.toLocaleString()} PTS
+          </strong>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative z-10 flex flex-col items-center justify-center text-center py-12">
+      <Gavel className="w-14 h-14 text-cyan-400 mb-3 animate-pulse" />
+      <h3 className="font-display text-3xl font-bold text-white">
+        Waiting for Next Player...
+      </h3>
+      <p className="text-slate-400 text-sm mt-1">
+        The Auction Operator is selecting the next player from the pool.
+      </p>
+    </div>
+  );
+}
+
 function playSoldFanfare() {
   try {
     const AudioCtx =
@@ -207,8 +388,18 @@ export const PublicDisplayPage: React.FC = () => {
       ? session.lastEventPayload
       : null;
 
+  let statusPillClass = 'bg-slate-950/50 border-white/30 text-white';
+  let statusPillLabel = 'Player On Stage';
+  if (session.status === 'PAUSED') {
+    statusPillClass = 'bg-amber-500/30 border-amber-300 text-amber-100';
+    statusPillLabel = 'Auction Paused';
+  } else if (session.biddingActive) {
+    statusPillClass = 'bg-emerald-500/25 border-emerald-300/70 text-emerald-100';
+    statusPillLabel = 'Bidding Open';
+  }
+
   return (
-    <div className="min-h-screen stadium-bg text-slate-100 flex flex-col">
+    <div className="h-dvh overflow-hidden stadium-bg text-slate-100 flex flex-col">
       <ConfettiBurst
         active={Boolean(soldCelebration)}
         teamColor={soldCelebration?.teamColor}
@@ -283,7 +474,7 @@ export const PublicDisplayPage: React.FC = () => {
         </div>
       )}
       {/* Top Broadcast Header */}
-      <header className="border-b border-slate-800/90 bg-slate-950/80 backdrop-blur-md px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+      <header className="shrink-0 border-b border-slate-800/90 bg-slate-950/80 backdrop-blur-md px-4 py-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
             <Trophy className="w-6 h-6 text-slate-950" />
@@ -295,7 +486,7 @@ export const PublicDisplayPage: React.FC = () => {
               </h1>
               <StatusBadge status={session.status} />
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="hidden md:block text-xs text-slate-400">
               Official Public Live Auction Display • Microsoft Teams Broadcast
               Ready
             </p>
@@ -303,7 +494,7 @@ export const PublicDisplayPage: React.FC = () => {
         </div>
 
         {/* Category Progress Strip */}
-        <div className="hidden xl:flex items-center gap-2">
+        <div className="hidden 2xl:flex items-center gap-2">
           {categoryProgress.map((cp) => (
             <div
               key={cp.category}
@@ -351,13 +542,13 @@ export const PublicDisplayPage: React.FC = () => {
       </header>
 
       {/* Main Broadcast Grid */}
-      <main className="flex-1 p-4 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-[1920px] w-full mx-auto lg:h-[calc(100vh-76px)] lg:overflow-hidden">
-        {/* LEFT STAGE: 80% IPL Player Spotlight + 20% Recent Auction Results (7 cols) */}
-        <section className="lg:col-span-7 flex flex-col gap-4 lg:h-full min-h-0">
-          {/* TOP 80%: Primary Auction Stage Card */}
+      <main className="flex-1 min-h-0 p-3 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 max-w-[1920px] w-full mx-auto overflow-hidden">
+        {/* LEFT STAGE: 70% IPL Player Spotlight + 30% Recent Auction Results (7 cols) */}
+        <section className="lg:col-span-7 flex flex-col gap-3 h-full min-h-0 overflow-hidden">
+          {/* TOP 70%: Primary Auction Stage Card */}
           <div
             ref={stageRef}
-            className="lg:h-[60%] lg:min-h-0 min-h-[420px] flex flex-col select-none fullscreen:h-screen fullscreen:w-screen fullscreen:min-h-0 fullscreen:bg-[#050b18] fullscreen:p-4"
+            className="public-stage-pane min-h-0 flex flex-col select-none overflow-hidden fullscreen:w-screen fullscreen:min-h-0 fullscreen:bg-[#050b18] fullscreen:p-4"
             onDoubleClick={() => {
               void toggleStageFullscreen();
             }}
@@ -365,7 +556,7 @@ export const PublicDisplayPage: React.FC = () => {
           >
             {currentPlayer ? (
               <div
-                className="relative rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-2xl flex-1 flex flex-col justify-between p-4 md:p-6"
+                className="relative rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-2xl flex-1 min-h-0 flex flex-col justify-between p-3 md:p-4"
                 style={{
                   background:
                     'radial-gradient(circle at 32% 48%, #2b38ff 0%, #1d26d8 48%, #10158f 100%)',
@@ -445,25 +636,15 @@ export const PublicDisplayPage: React.FC = () => {
                   </div>
 
                   <div
-                    className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border backdrop-blur-sm ${
-                      session.status === 'PAUSED'
-                        ? 'bg-amber-500/30 border-amber-300 text-amber-100'
-                        : session.biddingActive
-                          ? 'bg-emerald-500/25 border-emerald-300/70 text-emerald-100'
-                          : 'bg-slate-950/50 border-white/30 text-white'
-                    }`}
+                    className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border backdrop-blur-sm ${statusPillClass}`}
                   >
                     <Gavel className="w-4 h-4" />
-                    {session.status === 'PAUSED'
-                      ? 'Auction Paused'
-                      : session.biddingActive
-                        ? 'Bidding Open'
-                        : 'Player On Stage'}
+                    {statusPillLabel}
                   </div>
                 </div>
 
                 {/* Main Split Stage: Large Player Portrait Left | IPL Typography Stack Right */}
-                <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 items-center gap-5 my-auto py-2">
+                <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 items-center gap-3 my-auto py-1 min-h-0 flex-1">
                   {/* Left: Prominent Player Portrait */}
                   <div className="sm:col-span-5 flex justify-center">
                     {currentPlayer.photoUrl ? (
@@ -471,13 +652,13 @@ export const PublicDisplayPage: React.FC = () => {
                         <img
                           src={currentPlayer.photoUrl}
                           alt={currentPlayer.name}
-                          className="w-48 h-56 md:w-56 md:h-64 xl:w-64 xl:h-72 object-cover rounded-2xl border-2 border-amber-300/60 shadow-[0_20px_50px_rgba(0,0,0,0.65)] bg-blue-950/50"
+                          className="w-28 h-36 md:w-36 md:h-44 xl:w-48 xl:h-56 max-h-full object-cover rounded-2xl border-2 border-amber-300/60 shadow-[0_20px_50px_rgba(0,0,0,0.65)] bg-blue-950/50"
                         />
                         <div className="absolute inset-x-0 bottom-0 h-10 rounded-b-2xl bg-gradient-to-t from-blue-950/80 to-transparent pointer-events-none" />
                       </div>
                     ) : (
-                      <div className="w-48 h-56 md:w-56 md:h-64 xl:w-64 xl:h-72 rounded-2xl border-2 border-amber-300/60 bg-gradient-to-b from-blue-600/50 to-blue-950/90 shadow-[0_20px_50px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center">
-                        <span className="font-display text-7xl font-extrabold text-amber-300">
+                      <div className="w-28 h-36 md:w-36 md:h-44 xl:w-48 xl:h-56 max-h-full rounded-2xl border-2 border-amber-300/60 bg-gradient-to-b from-blue-600/50 to-blue-950/90 shadow-[0_20px_50px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center">
+                        <span className="font-display text-5xl md:text-6xl font-extrabold text-amber-300">
                           {currentPlayer.name
                             .split(' ')
                             .filter(Boolean)
@@ -498,7 +679,7 @@ export const PublicDisplayPage: React.FC = () => {
                       <TournamentTitle name={session.tournamentName} />
                     </div>
 
-                    <h2 className="font-display text-4xl sm:text-5xl xl:text-6xl font-extrabold text-amber-400 uppercase tracking-wide leading-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)]">
+                    <h2 className="font-display text-3xl sm:text-4xl xl:text-5xl font-extrabold text-amber-400 uppercase tracking-wide leading-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)]">
                       {currentPlayer.name}
                     </h2>
 
@@ -510,7 +691,7 @@ export const PublicDisplayPage: React.FC = () => {
                       <div className="font-display text-lg md:text-xl font-bold text-amber-300 uppercase tracking-[0.2em]">
                         BASE PRICE
                       </div>
-                      <div className="font-display text-5xl xl:text-6xl font-extrabold text-amber-400 leading-none mt-0.5 drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)]">
+                      <div className="font-display text-4xl xl:text-5xl font-extrabold text-amber-400 leading-none mt-0.5 drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)]">
                         {currentPlayer.basePrice}{' '}
                         <span className="text-2xl md:text-3xl text-white">
                           PTS
@@ -536,14 +717,14 @@ export const PublicDisplayPage: React.FC = () => {
                 </div>
 
                 {/* Integrated Bottom Live Bid Bar Inside 60% Stage */}
-                <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-950/80 backdrop-blur-md border border-white/15 rounded-2xl p-3">
+                <div className="relative z-10 shrink-0 grid grid-cols-1 md:grid-cols-12 gap-2 bg-slate-950/80 backdrop-blur-md border border-white/15 rounded-2xl p-2.5">
                   <div className="md:col-span-5 flex items-center justify-between md:justify-start gap-3 px-2">
                     <div>
                       <div className="text-[10px] uppercase tracking-widest text-amber-300 font-bold flex items-center gap-1">
                         <Flame className="w-3.5 h-3.5 text-amber-400" />
                         Current Highest Bid
                       </div>
-                      <div className="font-display text-3xl md:text-4xl font-extrabold text-white leading-none mt-1">
+                      <div className="font-display text-2xl md:text-3xl font-extrabold text-white leading-none mt-1">
                         {session.currentHighestBid !== null
                           ? `${session.currentHighestBid}`
                           : `${currentPlayer.basePrice}`}
@@ -579,7 +760,7 @@ export const PublicDisplayPage: React.FC = () => {
                         <span className="text-[10px] uppercase tracking-widest text-slate-400 font-bold block">
                           Highest Bidder
                         </span>
-                        Awaiting opening hand-raise bid...
+                        <span>Awaiting opening hand-raise bid...</span>
                       </div>
                     )}
 
@@ -603,7 +784,7 @@ export const PublicDisplayPage: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="glass-panel rounded-3xl p-6 md:p-8 relative overflow-hidden flex-1 flex flex-col justify-between h-full">
+              <div className="glass-panel rounded-3xl p-4 md:p-5 relative overflow-hidden flex-1 min-h-0 flex flex-col justify-between h-full">
               <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
               <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
 
@@ -615,179 +796,20 @@ export const PublicDisplayPage: React.FC = () => {
                 </div>
               )}
 
-              {activeSaleBanner ? (
-                /* CASE 2: Prominent SOLD! Celebration Banner */
-                <div className="relative z-10 flex flex-col items-center justify-center text-center py-6 animate-pop-in">
-                  <div className="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold tracking-widest uppercase text-sm mb-4">
-                    <Sparkles className="w-4 h-4" /> Successfully Auctioned
-                  </div>
-                  <div className="font-display text-6xl md:text-7xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 drop-shadow mb-5">
-                    SOLD!
-                  </div>
-                  <div className="flex flex-col sm:flex-row items-center gap-6 bg-slate-900/90 border border-amber-500/40 rounded-3xl p-6 max-w-xl w-full shadow-2xl">
-                    <PlayerAvatar
-                      name={activeSaleBanner.playerName}
-                      photoUrl={activeSaleBanner.playerPhotoUrl}
-                      category={activeSaleBanner.category}
-                      size="lg"
-                    />
-                    <div className="flex-1 text-center sm:text-left">
-                      <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-                        <span className="text-xs font-mono text-cyan-300">
-                          {activeSaleBanner.playerCode}
-                        </span>
-                        <CategoryBadge category={activeSaleBanner.category} />
-                      </div>
-                      <h3 className="font-display text-3xl font-bold text-white">
-                        {activeSaleBanner.playerName}
-                      </h3>
-                      <div className="text-xs uppercase tracking-widest text-slate-400 mt-3">
-                        Purchased By
-                      </div>
-                      <div className="flex items-center justify-center sm:justify-start gap-2.5 mt-1">
-                        <TeamBadge
-                          name={activeSaleBanner.teamName}
-                          logoUrl={activeSaleBanner.teamLogoUrl}
-                          color={activeSaleBanner.teamColor}
-                          size="sm"
-                        />
-                        <span className="font-display text-2xl font-bold text-cyan-300">
-                          {activeSaleBanner.teamName}
-                        </span>
-                      </div>
-                      <div className="mt-3 font-display text-4xl font-bold text-amber-400">
-                        {activeSaleBanner.finalPrice} POINTS
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : activeUnsoldBanner ? (
-                /* CASE 3: UNSOLD Banner */
-                <div className="relative z-10 flex flex-col items-center justify-center text-center py-8 animate-pop-in">
-                  <XCircle className="w-16 h-16 text-rose-400 mb-3" />
-                  <div className="font-display text-5xl font-bold text-rose-300 tracking-wider mb-3">
-                    UNSOLD
-                  </div>
-                  <div className="bg-slate-900/80 border border-rose-500/30 rounded-2xl p-5 flex items-center gap-4">
-                    <PlayerAvatar
-                      name={activeUnsoldBanner.playerName}
-                      photoUrl={activeUnsoldBanner.playerPhotoUrl}
-                      category={activeUnsoldBanner.category}
-                      size="md"
-                    />
-                    <div className="text-left">
-                      <div className="text-xl font-bold text-white">
-                        {activeUnsoldBanner.playerName}
-                      </div>
-                      <div className="text-xs text-slate-400">
-                        {activeUnsoldBanner.category} • Base{' '}
-                        {activeUnsoldBanner.basePrice} PTS • Available for
-                        re-auction
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : session.status === 'NOT_STARTED' ? (
-                /* CASE 4: Auction Landing Screen (SRS 7.1) */
-                <div className="relative z-10 flex flex-col justify-between h-full gap-6">
-                  <div>
-                    <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-bold uppercase tracking-wider">
-                      <Clock className="w-3.5 h-3.5" /> Pre-Auction Overview
-                    </span>
-                    <h2 className="font-display text-4xl md:text-5xl font-bold text-white mt-3">
-                      Welcome to <TournamentTitle name={session.tournamentName} />
-                    </h2>
-                    <p className="text-slate-300 mt-2 max-w-2xl">
-                      Captains sit together and raise hands to bid. All bids,
-                      team budgets, and squad compositions update live on this
-                      display.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                    <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-4">
-                      <div className="text-xs text-slate-400">
-                        Registered Players
-                      </div>
-                      <div className="font-display text-3xl font-bold text-white mt-1">
-                        {metrics.totalPlayers}
-                      </div>
-                    </div>
-                    <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-4">
-                      <div className="text-xs text-slate-400">
-                        Participating Teams
-                      </div>
-                      <div className="font-display text-3xl font-bold text-cyan-300 mt-1">
-                        {metrics.totalTeams}
-                      </div>
-                    </div>
-                    <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-4">
-                      <div className="text-xs text-slate-400">
-                        Total Budget Pool
-                      </div>
-                      <div className="font-display text-3xl font-bold text-amber-400 mt-1">
-                        {metrics.totalAuctionBudget.toLocaleString()}
-                      </div>
-                    </div>
-                    <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-4">
-                      <div className="text-xs text-slate-400">
-                        Players Available
-                      </div>
-                      <div className="font-display text-3xl font-bold text-emerald-400 mt-1">
-                        {metrics.playersAvailable}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {categoryProgress.map((cp) => (
-                      <div
-                        key={cp.category}
-                        className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 flex items-center justify-between"
-                      >
-                        <CategoryBadge category={cp.category} />
-                        <span className="font-display text-xl font-bold text-white">
-                          {cp.total}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : session.status === 'COMPLETED' ? (
-                /* CASE 5: Auction Completed Summary */
-                <div className="relative z-10 flex flex-col items-center justify-center text-center py-8">
-                  <Trophy className="w-16 h-16 text-amber-400 mb-3" />
-                  <h2 className="font-display text-5xl font-bold text-white">
-                    AUCTION COMPLETED!
-                  </h2>
-                  <p className="text-slate-300 mt-2">
-                    {metrics.playersSold} players sold across{' '}
-                    {metrics.totalTeams} franchises • Total spent:{' '}
-                    <strong className="text-amber-300">
-                      {metrics.totalSpentBudget.toLocaleString()} PTS
-                    </strong>
-                  </p>
-                </div>
-              ) : (
-                /* CASE 6: LIVE waiting for next player */
-                <div className="relative z-10 flex flex-col items-center justify-center text-center py-12">
-                  <Gavel className="w-14 h-14 text-cyan-400 mb-3 animate-pulse" />
-                  <h3 className="font-display text-3xl font-bold text-white">
-                    Waiting for Next Player...
-                  </h3>
-                  <p className="text-slate-400 text-sm mt-1">
-                    The Auction Operator is selecting the next player from the
-                    pool.
-                  </p>
-                </div>
-              )}
+              <IdleStageContent
+                session={session}
+                metrics={metrics}
+                categoryProgress={categoryProgress}
+                activeSaleBanner={activeSaleBanner}
+                activeUnsoldBanner={activeUnsoldBanner}
+              />
             </div>
           )}
 
           </div>
 
-          {/* BOTTOM 20%: Recent Auction Results */}
-          <div className="lg:h-[20%] lg:min-h-0 min-h-[140px] glass-panel rounded-3xl p-4 md:p-5 flex flex-col overflow-hidden">
+          {/* BOTTOM 30%: Recent Auction Results */}
+          <div className="public-results-pane min-h-0 glass-panel rounded-3xl p-3 md:p-4 flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-3 mb-3 shrink-0">
               <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -820,14 +842,14 @@ export const PublicDisplayPage: React.FC = () => {
               </div>
             </div>
 
-            {bottomTab === 'RESULTS' ? (
-              recentResults.length === 0 ? (
+            {bottomTab === 'RESULTS' && recentResults.length === 0 ? (
                 <div className="flex-1 flex items-center justify-center text-sm text-slate-500">
                   No completed auctions yet. Sold and unsold players will appear
                   here in real time.
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 overflow-y-auto pr-1 content-start flex-1">
+            ) : null}
+            {bottomTab === 'RESULTS' && recentResults.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 overflow-y-auto pr-1 content-start flex-1 min-h-0">
                   {recentResults.map((r) => (
                     <div
                       key={r.id}
@@ -878,13 +900,14 @@ export const PublicDisplayPage: React.FC = () => {
                     </div>
                   ))}
                 </div>
-              )
-            ) : upcomingPlayers.length === 0 ? (
+            ) : null}
+            {bottomTab === 'UPCOMING' && upcomingPlayers.length === 0 ? (
               <div className="flex-1 flex items-center justify-center text-sm text-slate-500">
                 No remaining available players.
               </div>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 overflow-y-auto pr-1 content-start flex-1">
+            ) : null}
+            {bottomTab === 'UPCOMING' && upcomingPlayers.length > 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 overflow-y-auto pr-1 content-start flex-1 min-h-0">
                 {upcomingPlayers.map((p) => (
                   <div
                     key={p.id}
@@ -902,12 +925,12 @@ export const PublicDisplayPage: React.FC = () => {
                   </div>
                 ))}
               </div>
-            )}
+            ) : null}
           </div>
         </section>
 
         {/* RIGHT SCOREBOARD: All Participating Teams (5 cols) */}
-        <section className="lg:col-span-5 glass-panel rounded-3xl p-5 flex flex-col lg:h-full lg:overflow-y-auto">
+        <section className="lg:col-span-5 glass-panel rounded-3xl p-3 md:p-4 flex flex-col h-full min-h-0 overflow-hidden">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-display text-2xl font-bold text-white flex items-center gap-2">
@@ -927,21 +950,24 @@ export const PublicDisplayPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3 flex-1 content-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2 flex-1 min-h-0 content-start overflow-hidden">
             {teams.map((team) => {
               const isLeading = session.currentHighestTeamId === team.id;
               const justWon = soldCelebration?.teamId === team.id;
+              let teamCardClass =
+                'bg-slate-900/80 border-slate-800 hover:border-slate-600';
+              if (justWon) {
+                teamCardClass =
+                  'bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/25 scale-[1.02] animate-pulse';
+              } else if (isLeading) {
+                teamCardClass =
+                  'bg-amber-500/15 border-amber-400 shadow-lg shadow-amber-500/15 scale-[1.01]';
+              }
               return (
                 <button
                   key={team.id}
                   onClick={() => setSelectedTeamModal(team)}
-                  className={`text-left rounded-2xl p-3.5 border transition-all ${
-                    justWon
-                      ? 'bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/25 scale-[1.02] animate-pulse'
-                      : isLeading
-                        ? 'bg-amber-500/15 border-amber-400 shadow-lg shadow-amber-500/15 scale-[1.01]'
-                        : 'bg-slate-900/80 border-slate-800 hover:border-slate-600'
-                  }`}
+                  className={`text-left rounded-2xl p-2.5 border transition-all ${teamCardClass}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -964,7 +990,8 @@ export const PublicDisplayPage: React.FC = () => {
                       <span className="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-extrabold uppercase shrink-0">
                         WON!
                       </span>
-                    ) : isLeading ? (
+                    ) : null}
+                    {!justWon && isLeading ? (
                       <span className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase shrink-0">
                         LEADING
                       </span>

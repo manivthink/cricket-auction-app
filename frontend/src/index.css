@@ -20,6 +20,16 @@
       radial-gradient(circle at 50% 85%, rgba(59, 130, 246, 0.1), transparent 45%),
       #050b18;
   }
+  .public-stage-pane {
+    height: calc((100% - 0.75rem) * 0.7);
+  }
+  .public-results-pane {
+    height: calc((100% - 0.75rem) * 0.3);
+  }
+  .public-stage-pane:fullscreen {
+    height: 100vh;
+    width: 100vw;
+  }
 }
 
 ::-webkit-scrollbar {
