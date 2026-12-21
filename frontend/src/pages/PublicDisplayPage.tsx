@@ -25,6 +25,27 @@ import {
 } from '../components/BadgeUtils';
 import { ConfettiBurst } from '../components/ConfettiBurst';
 
+function TournamentTitle({
+  name,
+  className = '',
+}: {
+  name: string;
+  className?: string;
+}) {
+  const match = name.match(/^(v)(think)(.*)$/i);
+  if (!match) {
+    return <span className={className}>{name}</span>;
+  }
+
+  return (
+    <span className={className}>
+      <span className="text-red-500 normal-case">v</span>
+      <span className="normal-case">Think</span>
+      {match[3]}
+    </span>
+  );
+}
+
 function playSoldFanfare() {
   try {
     const AudioCtx =
@@ -251,8 +272,8 @@ export const PublicDisplayPage: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="font-display text-2xl md:text-3xl font-bold tracking-wide text-white uppercase">
-                {session.tournamentName}
+              <h1 className="font-display text-2xl md:text-3xl font-bold tracking-wide text-white">
+                <TournamentTitle name={session.tournamentName} />
               </h1>
               <StatusBadge status={session.status} />
             </div>
@@ -448,8 +469,8 @@ export const PublicDisplayPage: React.FC = () => {
 
                   {/* Right: Centered Bold IPL Typography Stack */}
                   <div className="sm:col-span-7 text-center flex flex-col items-center justify-center px-2">
-                    <div className="text-xs md:text-sm font-extrabold italic tracking-[0.2em] text-white/95 uppercase mb-1.5 drop-shadow">
-                      {session.tournamentName}
+                    <div className="text-xs md:text-sm font-extrabold italic tracking-[0.2em] text-white/95 mb-1.5 drop-shadow">
+                      <TournamentTitle name={session.tournamentName} />
                     </div>
 
                     <h2 className="font-display text-4xl sm:text-5xl xl:text-6xl font-extrabold text-amber-400 uppercase tracking-wide leading-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)]">
@@ -649,7 +670,7 @@ export const PublicDisplayPage: React.FC = () => {
                       <Clock className="w-3.5 h-3.5" /> Pre-Auction Overview
                     </span>
                     <h2 className="font-display text-4xl md:text-5xl font-bold text-white mt-3">
-                      Welcome to {session.tournamentName}
+                      Welcome to <TournamentTitle name={session.tournamentName} />
                     </h2>
                     <p className="text-slate-300 mt-2 max-w-2xl">
                       Captains sit together and raise hands to bid. All bids,
