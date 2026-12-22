@@ -279,13 +279,14 @@ export class ReportsService {
           goldCount: 2,
           silverCount: 2,
           bronzeCount: 2,
-          categoryQuotasJson: '{"GOLD":2,"SILVER":2,"BRONZE":2,"MENTOR":1}',
+          categoryQuotasJson: '{"RED":2,"WHITE":2,"YELLOW":2,"BLUE":1,"GREEN":0}',
         };
         let quotas: Record<string, number> = {
-          GOLD: comp.goldCount,
-          SILVER: comp.silverCount,
-          BRONZE: comp.bronzeCount,
-          MENTOR: comp.mentorCount,
+          RED: comp.goldCount,
+          WHITE: comp.silverCount,
+          YELLOW: comp.bronzeCount,
+          BLUE: comp.mentorCount,
+          GREEN: 0,
         };
         if (comp.categoryQuotasJson) {
           try {

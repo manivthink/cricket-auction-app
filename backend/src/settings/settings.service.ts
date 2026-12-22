@@ -6,10 +6,16 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivityService } from '../activity/activity.service';
-import { CATEGORY_DEFAULTS, PLAYER_CATEGORIES } from '../common/constants';
+import {
+  CATEGORY_DEFAULTS,
+  LEGACY_CATEGORY_REMAP,
+  PLAYER_CATEGORIES,
+} from '../common/constants';
 
 @Injectable()
 export class SettingsService {
+  private migratePromise: Promise<boolean> | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly activity: ActivityService,
@@ -33,11 +39,179 @@ export class SettingsService {
       }
     }
     return {
-      GOLD: composition.goldCount,
-      SILVER: composition.silverCount,
-      BRONZE: composition.bronzeCount,
-      MENTOR: composition.mentorCount,
+      RED: composition.goldCount,
+      WHITE: composition.silverCount,
+      YELLOW: composition.bronzeCount,
+      BLUE: composition.mentorCount,
+      GREEN: 0,
     };
+  }
+
+  private replaceCategoryCode(list: string[], from: string, to: string) {
+    return list.map((code) => (code === from ? to : code));
+  }
+
+  private async ensureCategoryConfig(
+    code: keyof typeof CATEGORY_DEFAULTS,
+    fallbackPrice?: number,
+  ) {
+    const existing = await this.prisma.playerCategoryConfig.findUnique({
+      where: { code },
+    });
+    const def = CATEGORY_DEFAULTS[code];
+    if (existing) {
+      return this.prisma.playerCategoryConfig.update({
+        where: { code },
+        data: {
+          name: def.name,
+          description: def.description,
+          colorHex: def.colorHex,
+          sortOrder: def.sortOrder,
+        },
+      });
+    }
+    return this.prisma.playerCategoryConfig.create({
+      data: {
+        code,
+        name: def.name,
+        description: def.description,
+        defaultBasePrice: fallbackPrice ?? def.defaultBasePrice,
+        colorHex: def.colorHex,
+        sortOrder: def.sortOrder,
+      },
+    });
+  }
+
+  private async renameCategoryCode(from: string, to: string) {
+    if (from === to) return;
+    const source = await this.prisma.playerCategoryConfig.findUnique({
+      where: { code: from },
+    });
+    const target = await this.prisma.playerCategoryConfig.findUnique({
+      where: { code: to },
+    });
+
+    await this.prisma.$transaction(async (tx) => {
+      if (source && !target) {
+        await tx.playerCategoryConfig.create({
+          data: {
+            code: to,
+            name: source.name,
+            description: source.description,
+            defaultBasePrice: source.defaultBasePrice,
+            colorHex: source.colorHex,
+            sortOrder: source.sortOrder,
+          },
+        });
+      }
+
+      await tx.player.updateMany({
+        where: { category: from },
+        data: { category: to },
+      });
+      await tx.teamMember.updateMany({
+        where: { category: from },
+        data: { category: to },
+      });
+
+      if (source) {
+        await tx.playerCategoryConfig.delete({ where: { code: from } });
+      }
+    });
+  }
+
+  private async migrateLegacyColorCategories() {
+    if (this.migratePromise) return this.migratePromise;
+    this.migratePromise = this.runLegacyColorMigration().finally(() => {
+      this.migratePromise = null;
+    });
+    return this.migratePromise;
+  }
+
+  private async runLegacyColorMigration() {
+    const categories = await this.prisma.playerCategoryConfig.findMany();
+    const codes = new Set(categories.map((c) => c.code));
+    const leftoverPlayers = await this.prisma.player.count({
+      where: { category: { in: Object.keys(LEGACY_CATEGORY_REMAP) } },
+    });
+    const leftoverMembers = await this.prisma.teamMember.count({
+      where: { category: { in: Object.keys(LEGACY_CATEGORY_REMAP) } },
+    });
+    const hasLegacyConfig = Object.keys(LEGACY_CATEGORY_REMAP).some((code) =>
+      codes.has(code),
+    );
+    const missingRed = !codes.has('RED') && (codes.has('GOLD') || leftoverPlayers > 0);
+    if (!hasLegacyConfig && leftoverPlayers === 0 && leftoverMembers === 0 && !missingRed) {
+      return false;
+    }
+
+    const settings = await this.prisma.auctionSetting.findUnique({
+      where: { id: 'default' },
+    });
+    const composition = await this.prisma.teamComposition.findUnique({
+      where: { id: 'default' },
+    });
+    if (!settings || !composition) return false;
+
+    let seq = JSON.parse(settings.categorySequenceJson) as string[];
+    const quotas = this.parseCategoryQuotas(composition);
+
+    if (codes.has('GOLD') && codes.has('RED')) {
+      await this.renameCategoryCode('RED', 'GOLD');
+      quotas['GOLD'] = (quotas['GOLD'] ?? 0) + (quotas['RED'] ?? 0);
+      delete quotas['RED'];
+      seq = seq.filter((code) => code !== 'RED');
+      codes.delete('RED');
+    }
+
+    for (const [from, to] of Object.entries(LEGACY_CATEGORY_REMAP)) {
+      await this.renameCategoryCode(from, to);
+      const source = categories.find((c) => c.code === from);
+      await this.ensureCategoryConfig(
+        to as keyof typeof CATEGORY_DEFAULTS,
+        source?.defaultBasePrice,
+      );
+      quotas[to] = (quotas[to] ?? 0) + (quotas[from] ?? 0);
+      delete quotas[from];
+      seq = this.replaceCategoryCode(seq, from, to);
+      codes.delete(from);
+      codes.add(to);
+    }
+
+    if (!quotas['RED']) {
+      quotas['RED'] = composition.goldCount || 2;
+    }
+
+    if (!codes.has('GREEN')) {
+      await this.ensureCategoryConfig('GREEN');
+      quotas['GREEN'] = quotas['GREEN'] ?? 0;
+      if (!seq.includes('GREEN')) seq.push('GREEN');
+    }
+
+    const uniqueSeq = [
+      ...new Set(
+        seq.filter((code) => !(code in LEGACY_CATEGORY_REMAP)),
+      ),
+    ];
+    for (const code of PLAYER_CATEGORIES) {
+      if (!uniqueSeq.includes(code)) uniqueSeq.push(code);
+    }
+    await this.prisma.auctionSetting.update({
+      where: { id: 'default' },
+      data: { categorySequenceJson: JSON.stringify(uniqueSeq) },
+    });
+    await this.prisma.teamComposition.update({
+      where: { id: 'default' },
+      data: {
+        goldCount: quotas['RED'] ?? 0,
+        silverCount: quotas['WHITE'] ?? 0,
+        bronzeCount: quotas['YELLOW'] ?? 0,
+        mentorCount: quotas['BLUE'] ?? 0,
+        categoryQuotasJson: JSON.stringify(quotas),
+      },
+    });
+
+    return true;
   }
 
   async ensureDefaults() {
@@ -59,6 +233,8 @@ export class SettingsService {
       });
     }
 
+    await this.migrateLegacyColorCategories();
+
     const categoryCount = await this.prisma.playerCategoryConfig.count();
     if (categoryCount === 0) {
       for (const code of PLAYER_CATEGORIES) {
@@ -75,6 +251,15 @@ export class SettingsService {
         });
       }
     }
+
+    settings =
+      (await this.prisma.auctionSetting.findUnique({
+        where: { id: 'default' },
+      })) ?? settings;
+    composition =
+      (await this.prisma.teamComposition.findUnique({
+        where: { id: 'default' },
+      })) ?? composition;
 
     let session = await this.prisma.auctionSession.findUnique({
       where: { id: 'active' },
@@ -257,10 +442,14 @@ export class SettingsService {
       }
     } else {
       for (const c of activeCats) {
-        if (c.code === 'MENTOR') quotas[c.code] = data.mentorCount ?? 0;
-        else if (c.code === 'GOLD') quotas[c.code] = data.goldCount ?? 0;
-        else if (c.code === 'SILVER') quotas[c.code] = data.silverCount ?? 0;
-        else if (c.code === 'BRONZE') quotas[c.code] = data.bronzeCount ?? 0;
+        if (c.code === 'BLUE' || c.code === 'MENTOR')
+          quotas[c.code] = data.mentorCount ?? 0;
+        else if (c.code === 'RED' || c.code === 'GOLD')
+          quotas[c.code] = data.goldCount ?? 0;
+        else if (c.code === 'WHITE' || c.code === 'SILVER')
+          quotas[c.code] = data.silverCount ?? 0;
+        else if (c.code === 'YELLOW' || c.code === 'BRONZE')
+          quotas[c.code] = data.bronzeCount ?? 0;
         else quotas[c.code] = 0;
       }
     }
@@ -286,10 +475,10 @@ export class SettingsService {
       data: {
         totalTeamSize,
         captainCount,
-        mentorCount: quotas['MENTOR'] ?? 0,
-        goldCount: quotas['GOLD'] ?? 0,
-        silverCount: quotas['SILVER'] ?? 0,
-        bronzeCount: quotas['BRONZE'] ?? 0,
+        mentorCount: quotas['BLUE'] ?? quotas['MENTOR'] ?? 0,
+        goldCount: quotas['RED'] ?? quotas['GOLD'] ?? 0,
+        silverCount: quotas['WHITE'] ?? quotas['SILVER'] ?? 0,
+        bronzeCount: quotas['YELLOW'] ?? quotas['BRONZE'] ?? 0,
         categoryQuotasJson: JSON.stringify(quotas),
       },
     });
@@ -417,10 +606,18 @@ export class SettingsService {
       throw new BadRequestException('Default base price cannot be negative.');
     }
 
+    let nextName = cat.name;
+    if (data.name !== undefined) {
+      nextName = data.name.trim();
+      if (!nextName) {
+        throw new BadRequestException('Category name is required.');
+      }
+    }
+
     const updated = await this.prisma.playerCategoryConfig.update({
       where: { code: normalized },
       data: {
-        name: data.name?.trim() || cat.name,
+        name: nextName,
         description:
           data.description !== undefined
             ? data.description.trim() || null
@@ -539,10 +736,10 @@ export class SettingsService {
         where: { id: 'default' },
         data: {
           totalTeamSize: nextTotalSize,
-          mentorCount: quotas['MENTOR'] ?? 0,
-          goldCount: quotas['GOLD'] ?? 0,
-          silverCount: quotas['SILVER'] ?? 0,
-          bronzeCount: quotas['BRONZE'] ?? 0,
+          mentorCount: quotas['BLUE'] ?? quotas['MENTOR'] ?? 0,
+          goldCount: quotas['RED'] ?? quotas['GOLD'] ?? 0,
+          silverCount: quotas['WHITE'] ?? quotas['SILVER'] ?? 0,
+          bronzeCount: quotas['YELLOW'] ?? quotas['BRONZE'] ?? 0,
           categoryQuotasJson: JSON.stringify(quotas),
         },
       });

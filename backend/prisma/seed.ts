@@ -234,10 +234,10 @@ async function main() {
       }
     };
 
-    await insertBatch(GOLD_PLAYERS, 'GOLD');
-    await insertBatch(SILVER_PLAYERS, 'SILVER');
-    await insertBatch(BRONZE_PLAYERS, 'BRONZE');
-    await insertBatch(MENTOR_PLAYERS, 'MENTOR');
+    await insertBatch(GOLD_PLAYERS, 'RED');
+    await insertBatch(SILVER_PLAYERS, 'WHITE');
+    await insertBatch(BRONZE_PLAYERS, 'YELLOW');
+    await insertBatch(MENTOR_PLAYERS, 'BLUE');
   }
 
   console.log('Seed completed: 1 Operator, 8 Teams (with Captains), 56 Players.');

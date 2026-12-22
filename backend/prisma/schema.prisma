@@ -23,7 +23,7 @@ model User {
 
 model PlayerCategoryConfig {
   id               String   @id @default(cuid())
-  code             String   @unique // GOLD, SILVER, BRONZE, MENTOR
+  code             String   @unique // RED, WHITE, YELLOW, BLUE, GREEN
   name             String
   description      String?
   defaultBasePrice Int      @default(50)
@@ -41,7 +41,7 @@ model Player {
   employeeId    String         @unique // Company Employee ID
   name          String
   photoUrl      String?
-  category      String         // GOLD | SILVER | BRONZE | MENTOR
+  category      String         // RED | WHITE | YELLOW | BLUE | GREEN
   role          String         // BATSMAN | BOWLER | ALL_ROUNDER | WICKETKEEPER
   battingStyle  String?
   bowlingStyle  String?
@@ -97,7 +97,7 @@ model TeamMember {
   employeeId    String?
   photoUrl      String?
   memberType    String   // CAPTAIN | PLAYER
-  category      String   // CAPTAIN | GOLD | SILVER | BRONZE | MENTOR
+  category      String   // CAPTAIN | RED | WHITE | YELLOW | BLUE | GREEN
   cricketRole   String?
   purchasePrice Int      @default(0)
   acquiredAt    DateTime @default(now())
@@ -115,7 +115,7 @@ model TeamComposition {
   goldCount          Int      @default(2)
   silverCount        Int      @default(2)
   bronzeCount        Int      @default(2)
-  categoryQuotasJson String   @default("{\"GOLD\":2,\"SILVER\":2,\"BRONZE\":2,\"MENTOR\":1}")
+  categoryQuotasJson String   @default("{\"RED\":2,\"WHITE\":2,\"YELLOW\":2,\"BLUE\":1,\"GREEN\":0}")
   isLocked           Boolean  @default(false)
   updatedAt     DateTime @updatedAt
 
@@ -129,7 +129,7 @@ model AuctionSetting {
   minBidIncrement       Int      @default(10)
   maxBudget             Int      @default(1000)
   quickIncrementsJson   String   @default("[10,20,50]")
-  categorySequenceJson  String   @default("[\"GOLD\",\"SILVER\",\"BRONZE\",\"MENTOR\"]")
+  categorySequenceJson  String   @default("[\"RED\",\"WHITE\",\"YELLOW\",\"BLUE\",\"GREEN\"]")
   allowUnsoldReauction  Boolean  @default(true)
   updatedAt             DateTime @updatedAt
 

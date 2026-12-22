@@ -6,29 +6,59 @@ export const CATEGORY_STYLES: Record<
   string,
   { bg: string; text: string; border: string; label: string }
 > = {
+  RED: {
+    bg: 'bg-red-500/20',
+    text: 'text-red-300',
+    border: 'border-red-400/50',
+    label: 'RED',
+  },
+  WHITE: {
+    bg: 'bg-slate-100/15',
+    text: 'text-slate-100',
+    border: 'border-slate-100/50',
+    label: 'WHITE',
+  },
+  YELLOW: {
+    bg: 'bg-yellow-400/20',
+    text: 'text-yellow-300',
+    border: 'border-yellow-300/50',
+    label: 'YELLOW',
+  },
+  BLUE: {
+    bg: 'bg-blue-500/20',
+    text: 'text-blue-300',
+    border: 'border-blue-400/50',
+    label: 'BLUE',
+  },
+  GREEN: {
+    bg: 'bg-emerald-500/20',
+    text: 'text-emerald-300',
+    border: 'border-emerald-400/50',
+    label: 'GREEN',
+  },
   GOLD: {
-    bg: 'bg-amber-500/20',
-    text: 'text-amber-300',
-    border: 'border-amber-400/50',
-    label: 'GOLD',
+    bg: 'bg-red-500/20',
+    text: 'text-red-300',
+    border: 'border-red-400/50',
+    label: 'RED',
   },
   SILVER: {
-    bg: 'bg-slate-300/15',
-    text: 'text-slate-200',
-    border: 'border-slate-300/40',
-    label: 'SILVER',
+    bg: 'bg-slate-100/15',
+    text: 'text-slate-100',
+    border: 'border-slate-100/50',
+    label: 'WHITE',
   },
   BRONZE: {
-    bg: 'bg-orange-500/20',
-    text: 'text-orange-300',
-    border: 'border-orange-400/50',
-    label: 'BRONZE',
+    bg: 'bg-yellow-400/20',
+    text: 'text-yellow-300',
+    border: 'border-yellow-300/50',
+    label: 'YELLOW',
   },
   MENTOR: {
-    bg: 'bg-purple-500/20',
-    text: 'text-purple-300',
-    border: 'border-purple-400/50',
-    label: 'MENTOR',
+    bg: 'bg-blue-500/20',
+    text: 'text-blue-300',
+    border: 'border-blue-400/50',
+    label: 'BLUE',
   },
   CAPTAIN: {
     bg: 'bg-cyan-500/20',
@@ -59,7 +89,7 @@ export const CategoryBadge: React.FC<{
         ? 'px-2.5 py-0.5 text-xs tracking-wider'
         : 'px-2 py-0.5 text-[11px] tracking-wider';
 
-  if (!s) {
+  if (colorHex || !s) {
     const hex = colorHex || '#06b6d4';
     return (
       <span
@@ -70,7 +100,7 @@ export const CategoryBadge: React.FC<{
           borderColor: `${hex}80`,
         }}
       >
-        {category}
+        {s?.label || category}
       </span>
     );
   }
@@ -119,7 +149,7 @@ export const PlayerAvatar: React.FC<{
   photoUrl?: string | null;
   category?: PlayerCategory | string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-}> = ({ name, photoUrl, category = 'GOLD', size = 'md' }) => {
+}> = ({ name, photoUrl, category = 'RED', size = 'md' }) => {
   const dims =
     size === 'xl'
       ? 'w-44 h-44 text-5xl rounded-2xl'
@@ -130,10 +160,15 @@ export const PlayerAvatar: React.FC<{
           : 'w-9 h-9 text-xs rounded-lg';
 
   const gradMap: Record<string, string> = {
-    GOLD: 'from-amber-500/40 via-amber-700/30 to-slate-900 border-amber-400/50',
-    SILVER: 'from-slate-300/30 via-slate-600/30 to-slate-900 border-slate-300/40',
-    BRONZE: 'from-orange-500/35 via-orange-800/30 to-slate-900 border-orange-400/50',
-    MENTOR: 'from-purple-500/35 via-purple-800/30 to-slate-900 border-purple-400/50',
+    RED: 'from-red-500/40 via-red-700/30 to-slate-900 border-red-400/50',
+    WHITE: 'from-slate-100/30 via-slate-400/30 to-slate-900 border-slate-100/40',
+    YELLOW: 'from-yellow-400/35 via-yellow-700/30 to-slate-900 border-yellow-300/50',
+    BLUE: 'from-blue-500/35 via-blue-800/30 to-slate-900 border-blue-400/50',
+    GREEN: 'from-emerald-500/35 via-emerald-800/30 to-slate-900 border-emerald-400/50',
+    GOLD: 'from-red-500/40 via-red-700/30 to-slate-900 border-red-400/50',
+    SILVER: 'from-slate-100/30 via-slate-400/30 to-slate-900 border-slate-100/40',
+    BRONZE: 'from-yellow-400/35 via-yellow-700/30 to-slate-900 border-yellow-300/50',
+    MENTOR: 'from-blue-500/35 via-blue-800/30 to-slate-900 border-blue-400/50',
     CAPTAIN: 'from-cyan-500/35 via-cyan-800/30 to-slate-900 border-cyan-400/50',
   };
 
@@ -149,7 +184,7 @@ export const PlayerAvatar: React.FC<{
 
   return (
     <div
-      className={`${dims} bg-gradient-to-br ${gradMap[category] || gradMap.GOLD} border flex items-center justify-center font-display font-bold text-white shrink-0 shadow-inner`}
+      className={`${dims} bg-gradient-to-br ${gradMap[category] || gradMap.RED} border flex items-center justify-center font-display font-bold text-white shrink-0 shadow-inner`}
     >
       {getInitials(name)}
     </div>

@@ -1,5 +1,18 @@
-export const PLAYER_CATEGORIES = ['GOLD', 'SILVER', 'BRONZE', 'MENTOR'] as const;
+export const PLAYER_CATEGORIES = [
+  'RED',
+  'WHITE',
+  'YELLOW',
+  'BLUE',
+  'GREEN',
+] as const;
 export type PlayerCategory = (typeof PLAYER_CATEGORIES)[number];
+
+export const LEGACY_CATEGORY_REMAP: Record<string, PlayerCategory> = {
+  GOLD: 'RED',
+  SILVER: 'WHITE',
+  BRONZE: 'YELLOW',
+  MENTOR: 'BLUE',
+};
 
 export const CRICKET_ROLES = [
   'BATSMAN',
@@ -29,32 +42,39 @@ export const CATEGORY_DEFAULTS: Record<
   PlayerCategory,
   { name: string; defaultBasePrice: number; colorHex: string; sortOrder: number; description: string }
 > = {
-  GOLD: {
-    name: 'Gold Players',
+  RED: {
+    name: 'Red Players',
     defaultBasePrice: 150,
-    colorHex: '#f59e0b',
+    colorHex: '#ef4444',
     sortOrder: 1,
     description: 'Premium category marquee players',
   },
-  SILVER: {
-    name: 'Silver Players',
+  WHITE: {
+    name: 'White Players',
     defaultBasePrice: 100,
-    colorHex: '#94a3b8',
+    colorHex: '#e2e8f0',
     sortOrder: 2,
     description: 'Intermediate category key players',
   },
-  BRONZE: {
-    name: 'Bronze Players',
+  YELLOW: {
+    name: 'Yellow Players',
     defaultBasePrice: 50,
-    colorHex: '#d97706',
+    colorHex: '#eab308',
     sortOrder: 3,
     description: 'Standard category squad players',
   },
-  MENTOR: {
-    name: 'Mentor',
+  BLUE: {
+    name: 'Blue Players',
     defaultBasePrice: 100,
-    colorHex: '#a855f7',
+    colorHex: '#3b82f6',
     sortOrder: 4,
-    description: 'One mentor required per team',
+    description: 'One blue player required per team',
+  },
+  GREEN: {
+    name: 'Green Players',
+    defaultBasePrice: 75,
+    colorHex: '#22c55e',
+    sortOrder: 5,
+    description: 'Additional green category players',
   },
 };

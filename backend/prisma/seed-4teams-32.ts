@@ -35,38 +35,38 @@ const TEAMS = [
 ];
 
 const PLAYERS: Array<[string, string, string, string, string]> = [
-  // 8 GOLD
-  ['Arun Kumar', 'GOLD', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm medium'],
-  ['Vikram Nair', 'GOLD', 'BATSMAN', 'Left-hand bat', ''],
-  ['Surya Prakash', 'GOLD', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm fast'],
-  ['Nikhil Verma', 'GOLD', 'WICKETKEEPER', 'Right-hand bat', ''],
-  ['Gautam Reddy', 'GOLD', 'BOWLER', 'Right-hand bat', 'Left-arm fast'],
-  ['Abhishek Joshi', 'GOLD', 'BATSMAN', 'Right-hand bat', 'Right-arm offbreak'],
-  ['Manish Tiwari', 'GOLD', 'ALL_ROUNDER', 'Left-hand bat', 'Left-arm orthodox'],
-  ['Devansh Kapoor', 'GOLD', 'BOWLER', 'Right-hand bat', 'Right-arm fast'],
-  // 8 SILVER
-  ['Bala Murugan', 'SILVER', 'BATSMAN', 'Right-hand bat', ''],
-  ['Chetan Chauhan', 'SILVER', 'BOWLER', 'Right-hand bat', 'Right-arm medium'],
-  ['Dinesh Karthick', 'SILVER', 'WICKETKEEPER', 'Right-hand bat', ''],
-  ['Farhan Siddiqui', 'SILVER', 'ALL_ROUNDER', 'Left-hand bat', 'Left-arm orthodox'],
-  ['Hemant Soni', 'SILVER', 'BATSMAN', 'Left-hand bat', ''],
-  ['Ishaan Bhatia', 'SILVER', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm medium'],
-  ['Jatin Arora', 'SILVER', 'BOWLER', 'Right-hand bat', 'Right-arm fast'],
-  ['Lokesh Kannan', 'SILVER', 'WICKETKEEPER', 'Right-hand bat', ''],
-  // 8 BRONZE
-  ['Sandeep Acharya', 'BRONZE', 'BATSMAN', 'Right-hand bat', ''],
-  ['Tushar Deshpande', 'BRONZE', 'BOWLER', 'Right-hand bat', 'Right-arm medium'],
-  ['Uday Kiran', 'BRONZE', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm offbreak'],
-  ['Vinod Kambli', 'BRONZE', 'WICKETKEEPER', 'Left-hand bat', ''],
-  ['Yogeshwar Dutt', 'BRONZE', 'BATSMAN', 'Right-hand bat', ''],
-  ['Akash Deep', 'BRONZE', 'BOWLER', 'Right-hand bat', 'Right-arm fast'],
-  ['Bhavesh Shah', 'BRONZE', 'BATSMAN', 'Left-hand bat', ''],
-  ['Chirag Jain', 'BRONZE', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm legbreak'],
-  // 4 MENTOR
-  ['Rajesh Menon', 'MENTOR', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm offbreak'],
-  ['Suresh Raina M', 'MENTOR', 'BATSMAN', 'Left-hand bat', 'Right-arm offbreak'],
-  ['Venkatesh Prasad', 'MENTOR', 'BOWLER', 'Right-hand bat', 'Right-arm medium'],
-  ['Anil Kumble S', 'MENTOR', 'BOWLER', 'Right-hand bat', 'Right-arm legbreak'],
+  // 8 RED
+  ['Arun Kumar', 'RED', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm medium'],
+  ['Vikram Nair', 'RED', 'BATSMAN', 'Left-hand bat', ''],
+  ['Surya Prakash', 'RED', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm fast'],
+  ['Nikhil Verma', 'RED', 'WICKETKEEPER', 'Right-hand bat', ''],
+  ['Gautam Reddy', 'RED', 'BOWLER', 'Right-hand bat', 'Left-arm fast'],
+  ['Abhishek Joshi', 'RED', 'BATSMAN', 'Right-hand bat', 'Right-arm offbreak'],
+  ['Manish Tiwari', 'RED', 'ALL_ROUNDER', 'Left-hand bat', 'Left-arm orthodox'],
+  ['Devansh Kapoor', 'RED', 'BOWLER', 'Right-hand bat', 'Right-arm fast'],
+  // 8 WHITE
+  ['Bala Murugan', 'WHITE', 'BATSMAN', 'Right-hand bat', ''],
+  ['Chetan Chauhan', 'WHITE', 'BOWLER', 'Right-hand bat', 'Right-arm medium'],
+  ['Dinesh Karthick', 'WHITE', 'WICKETKEEPER', 'Right-hand bat', ''],
+  ['Farhan Siddiqui', 'WHITE', 'ALL_ROUNDER', 'Left-hand bat', 'Left-arm orthodox'],
+  ['Hemant Soni', 'WHITE', 'BATSMAN', 'Left-hand bat', ''],
+  ['Ishaan Bhatia', 'WHITE', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm medium'],
+  ['Jatin Arora', 'WHITE', 'BOWLER', 'Right-hand bat', 'Right-arm fast'],
+  ['Lokesh Kannan', 'WHITE', 'WICKETKEEPER', 'Right-hand bat', ''],
+  // 8 YELLOW
+  ['Sandeep Acharya', 'YELLOW', 'BATSMAN', 'Right-hand bat', ''],
+  ['Tushar Deshpande', 'YELLOW', 'BOWLER', 'Right-hand bat', 'Right-arm medium'],
+  ['Uday Kiran', 'YELLOW', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm offbreak'],
+  ['Vinod Kambli', 'YELLOW', 'WICKETKEEPER', 'Left-hand bat', ''],
+  ['Yogeshwar Dutt', 'YELLOW', 'BATSMAN', 'Right-hand bat', ''],
+  ['Akash Deep', 'YELLOW', 'BOWLER', 'Right-hand bat', 'Right-arm fast'],
+  ['Bhavesh Shah', 'YELLOW', 'BATSMAN', 'Left-hand bat', ''],
+  ['Chirag Jain', 'YELLOW', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm legbreak'],
+  // 4 BLUE
+  ['Rajesh Menon', 'BLUE', 'ALL_ROUNDER', 'Right-hand bat', 'Right-arm offbreak'],
+  ['Suresh Raina M', 'BLUE', 'BATSMAN', 'Left-hand bat', 'Right-arm offbreak'],
+  ['Venkatesh Prasad', 'BLUE', 'BOWLER', 'Right-hand bat', 'Right-arm medium'],
+  ['Anil Kumble S', 'BLUE', 'BOWLER', 'Right-hand bat', 'Right-arm legbreak'],
 ];
 
 async function main() {
@@ -94,7 +94,7 @@ async function main() {
   await prisma.auctionSetting.upsert({
     where: { id: 'default' },
     update: {
-      categorySequenceJson: JSON.stringify(['GOLD', 'SILVER', 'BRONZE', 'MENTOR']),
+      categorySequenceJson: JSON.stringify(['RED', 'WHITE', 'YELLOW', 'BLUE', 'GREEN']),
     },
     create: { id: 'default' },
   });
@@ -109,10 +109,11 @@ async function main() {
       silverCount: 2,
       bronzeCount: 2,
       categoryQuotasJson: JSON.stringify({
-        GOLD: 2,
-        SILVER: 2,
-        BRONZE: 2,
-        MENTOR: 1,
+        RED: 2,
+        WHITE: 2,
+        YELLOW: 2,
+        BLUE: 1,
+        GREEN: 0,
       }),
       isLocked: false,
     },

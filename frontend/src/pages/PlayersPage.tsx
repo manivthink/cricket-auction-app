@@ -4,6 +4,7 @@ import {
   Edit3,
   Eye,
   FileSpreadsheet,
+  Pencil,
   Plus,
   Search,
   Trash2,
@@ -30,7 +31,7 @@ const EMPTY_FORM = {
   playerCode: '',
   employeeId: '',
   name: '',
-  category: 'GOLD' as PlayerCategory,
+  category: 'RED' as PlayerCategory,
   role: 'ALL_ROUNDER' as CricketRole,
   battingStyle: '',
   bowlingStyle: '',
@@ -68,6 +69,9 @@ export const PlayersPage: React.FC = () => {
     defaultBasePrice: 100,
     colorHex: '#06b6d4',
   });
+  const [editingCategory, setEditingCategory] =
+    useState<PlayerCategoryConfig | null>(null);
+  const [editCatName, setEditCatName] = useState('');
 
   const loadPlayers = useCallback(async () => {
     setLoading(true);
@@ -97,7 +101,7 @@ export const PlayersPage: React.FC = () => {
     setEditing(null);
     setForm({
       ...EMPTY_FORM,
-      category: categories[0]?.code || 'GOLD',
+      category: categories[0]?.code || 'RED',
     });
     setPhotoFile(null);
     setModalOpen(true);
@@ -125,6 +129,39 @@ export const PlayersPage: React.FC = () => {
         type: 'success',
         text: `Category "${created.name}" (${created.code}) created!`,
       });
+      await loadPlayers();
+    } catch (err: any) {
+      setAlert({ type: 'error', text: err.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const openQuickEditCategory = (cat: PlayerCategoryConfig) => {
+    setEditingCategory(cat);
+    setEditCatName(cat.name);
+  };
+
+  const handleQuickEditCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCategory) return;
+    const name = editCatName.trim();
+    if (!name) {
+      setAlert({ type: 'error', text: 'Category name is required.' });
+      return;
+    }
+    setSaving(true);
+    try {
+      await apiFetch(`/settings/categories/${editingCategory.code}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ name }),
+      });
+      setAlert({
+        type: 'success',
+        text: `Category ${editingCategory.code} renamed to "${name}".`,
+      });
+      setEditingCategory(null);
+      setEditCatName('');
       await loadPlayers();
     } catch (err: any) {
       setAlert({ type: 'error', text: err.message });
@@ -859,7 +896,11 @@ export const PlayersPage: React.FC = () => {
               </h3>
               <button
                 type="button"
-                onClick={() => setQuickCatOpen(false)}
+                onClick={() => {
+                  setQuickCatOpen(false);
+                  setEditingCategory(null);
+                  setEditCatName('');
+                }}
                 className="text-slate-400 hover:text-white"
               >
                 <X className="w-5 h-5" />
@@ -932,26 +973,70 @@ export const PlayersPage: React.FC = () => {
                 {categories.map((c) => (
                   <div
                     key={c.code}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs"
+                    className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs space-y-2"
                   >
-                    <div className="flex items-center gap-2">
-                      <CategoryBadge category={c.code} colorHex={c.colorHex} />
-                      <span className="text-slate-200 font-medium">
-                        {c.name}
-                      </span>
-                      <span className="text-slate-500">
-                        ({c.defaultBasePrice} PTS)
-                      </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <CategoryBadge category={c.code} colorHex={c.colorHex} />
+                        <span className="text-slate-200 font-medium truncate">
+                          {c.name}
+                        </span>
+                        <span className="text-slate-500 shrink-0">
+                          ({c.defaultBasePrice} PTS)
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => openQuickEditCategory(c)}
+                          title={`Edit ${c.code} name`}
+                          className="p-1.5 rounded-lg bg-slate-900 hover:bg-cyan-500/20 text-cyan-300 disabled:opacity-30"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving || categories.length <= 1}
+                          onClick={() => handleQuickDeleteCategory(c)}
+                          title={`Delete ${c.code}`}
+                          className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-rose-400 disabled:opacity-30"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      disabled={saving || categories.length <= 1}
-                      onClick={() => handleQuickDeleteCategory(c)}
-                      title={`Delete ${c.code}`}
-                      className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-rose-400 disabled:opacity-30"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {editingCategory?.code === c.code && (
+                      <form
+                        onSubmit={handleQuickEditCategory}
+                        className="flex items-center gap-2"
+                      >
+                        <input
+                          required
+                          value={editCatName}
+                          onChange={(e) => setEditCatName(e.target.value)}
+                          className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"
+                          placeholder="Category name"
+                        />
+                        <button
+                          type="submit"
+                          disabled={saving}
+                          className="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCategory(null);
+                            setEditCatName('');
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-700 text-slate-300"
+                        >
+                          Cancel
+                        </button>
+                      </form>
+                    )}
                   </div>
                 ))}
               </div>

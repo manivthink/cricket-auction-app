@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   Lock,
+  Pencil,
   Plus,
   RotateCcw,
   Save,
@@ -63,6 +64,13 @@ export const SettingsPage: React.FC = () => {
     useState<PlayerCategoryConfig | null>(null);
   const [deleteCatAction, setDeleteCatAction] = useState<'REASSIGN' | 'DELETE_PLAYERS'>('REASSIGN');
   const [reassignTargetCode, setReassignTargetCode] = useState<string>('');
+  const [editCatTarget, setEditCatTarget] =
+    useState<PlayerCategoryConfig | null>(null);
+  const [editCat, setEditCat] = useState({
+    name: '',
+    description: '',
+    colorHex: '#06b6d4',
+  });
 
   const loadConfig = useCallback(async () => {
     try {
@@ -117,22 +125,26 @@ export const SettingsPage: React.FC = () => {
     for (const c of categories) {
       next[c.code] = 0;
     }
-    const hasMentor = 'MENTOR' in next;
+    const hasBlue = 'BLUE' in next || 'MENTOR' in next;
+    const blueKey = 'BLUE' in next ? 'BLUE' : 'MENTOR';
+    const redKey = 'RED' in next ? 'RED' : 'GOLD';
+    const whiteKey = 'WHITE' in next ? 'WHITE' : 'SILVER';
+    const yellowKey = 'YELLOW' in next ? 'YELLOW' : 'BRONZE';
     if (size === 6) {
-      if (hasMentor) next['MENTOR'] = 1;
-      if ('GOLD' in next) next['GOLD'] = 1;
-      if ('SILVER' in next) next['SILVER'] = 1;
-      if ('BRONZE' in next) next['BRONZE'] = hasMentor ? 2 : 3;
+      if (hasBlue) next[blueKey] = 1;
+      if (redKey in next) next[redKey] = 1;
+      if (whiteKey in next) next[whiteKey] = 1;
+      if (yellowKey in next) next[yellowKey] = hasBlue ? 2 : 3;
     } else if (size === 7) {
-      if (hasMentor) next['MENTOR'] = 1;
-      if ('GOLD' in next) next['GOLD'] = 2;
-      if ('SILVER' in next) next['SILVER'] = 1;
-      if ('BRONZE' in next) next['BRONZE'] = hasMentor ? 2 : 3;
+      if (hasBlue) next[blueKey] = 1;
+      if (redKey in next) next[redKey] = 2;
+      if (whiteKey in next) next[whiteKey] = 1;
+      if (yellowKey in next) next[yellowKey] = hasBlue ? 2 : 3;
     } else {
-      if (hasMentor) next['MENTOR'] = 1;
-      if ('GOLD' in next) next['GOLD'] = 2;
-      if ('SILVER' in next) next['SILVER'] = 2;
-      if ('BRONZE' in next) next['BRONZE'] = hasMentor ? 2 : 3;
+      if (hasBlue) next[blueKey] = 1;
+      if (redKey in next) next[redKey] = 2;
+      if (whiteKey in next) next[whiteKey] = 2;
+      if (yellowKey in next) next[yellowKey] = hasBlue ? 2 : 3;
     }
     const sum =
       1 + Object.values(next).reduce((acc, val) => acc + (val || 0), 0);
@@ -253,6 +265,46 @@ export const SettingsPage: React.FC = () => {
     }
   };
 
+  const openEditCategory = (cat: PlayerCategoryConfig) => {
+    setEditCatTarget(cat);
+    setEditCat({
+      name: cat.name,
+      description: cat.description || '',
+      colorHex: cat.colorHex || '#06b6d4',
+    });
+  };
+
+  const handleEditCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editCatTarget) return;
+    const name = editCat.name.trim();
+    if (!name) {
+      setAlert({ type: 'error', text: 'Category name is required.' });
+      return;
+    }
+    setSaving(true);
+    try {
+      await apiFetch(`/settings/categories/${editCatTarget.code}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name,
+          description: editCat.description,
+          colorHex: editCat.colorHex,
+        }),
+      });
+      setEditCatTarget(null);
+      setAlert({
+        type: 'success',
+        text: `Category ${editCatTarget.code} renamed to "${name}".`,
+      });
+      await loadConfig();
+    } catch (err: any) {
+      setAlert({ type: 'error', text: err.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const openDeleteCategory = (cat: PlayerCategoryConfig) => {
     const fallback = categories.find((c) => c.code !== cat.code);
     setReassignTargetCode(fallback?.code || '');
@@ -344,8 +396,8 @@ export const SettingsPage: React.FC = () => {
               Player Categories ({categories.length})
             </h2>
             <p className="text-xs text-slate-400">
-              Create new categories with the + button, customize base prices, or
-              remove categories you don&apos;t need (like Mentor)
+              Create new categories, edit category names, customize base prices,
+              or remove categories you don&apos;t need
             </p>
           </div>
           <button
@@ -370,15 +422,25 @@ export const SettingsPage: React.FC = () => {
                     {cat.name}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={config.auctionStatus !== 'NOT_STARTED' || categories.length <= 1}
-                  onClick={() => openDeleteCategory(cat)}
-                  title="Delete Category"
-                  className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-rose-400 disabled:opacity-30"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openEditCategory(cat)}
+                    title="Edit Category Name"
+                    className="p-1.5 rounded-lg bg-slate-900 hover:bg-cyan-500/20 text-cyan-300"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={config.auctionStatus !== 'NOT_STARTED' || categories.length <= 1}
+                    onClick={() => openDeleteCategory(cat)}
+                    title="Delete Category"
+                    className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-rose-400 disabled:opacity-30"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
 
               <div>
@@ -800,6 +862,100 @@ export const SettingsPage: React.FC = () => {
                 className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm"
               >
                 {saving ? 'Creating...' : 'Create Category'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Category Modal */}
+      {editCatTarget && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleEditCategory}
+            className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-white">
+                Edit Category &quot;{editCatTarget.code}&quot;
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditCatTarget(null)}
+                className="text-slate-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-300 mb-1">
+                Category Code
+              </label>
+              <input
+                value={editCatTarget.code}
+                disabled
+                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-400"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-300 mb-1">
+                Category Name *
+              </label>
+              <input
+                required
+                value={editCat.name}
+                onChange={(e) =>
+                  setEditCat({ ...editCat, name: e.target.value })
+                }
+                placeholder="Gold Players"
+                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs text-slate-300 mb-1">
+                  Description (optional)
+                </label>
+                <input
+                  value={editCat.description}
+                  onChange={(e) =>
+                    setEditCat({ ...editCat, description: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-300 mb-1">
+                  Badge Color
+                </label>
+                <input
+                  type="color"
+                  value={editCat.colorHex}
+                  onChange={(e) =>
+                    setEditCat({ ...editCat, colorHex: e.target.value })
+                  }
+                  className="w-full h-10 p-1 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditCatTarget(null)}
+                className="px-4 py-2 rounded-xl border border-slate-700 text-sm text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm"
+              >
+                {saving ? 'Saving...' : 'Save Category'}
               </button>
             </div>
           </form>

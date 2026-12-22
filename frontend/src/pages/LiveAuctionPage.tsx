@@ -137,10 +137,11 @@ export const LiveAuctionPage: React.FC = () => {
 
   const filteredPool = useMemo(() => {
     const seq = state?.settings?.categorySequence || [
-      'GOLD',
-      'SILVER',
-      'BRONZE',
-      'MENTOR',
+      'RED',
+      'WHITE',
+      'YELLOW',
+      'BLUE',
+      'GREEN',
     ];
     const seqIdx = new Map(seq.map((c, i) => [c, i]));
 
